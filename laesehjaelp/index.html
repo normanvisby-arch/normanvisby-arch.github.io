@@ -338,6 +338,56 @@ body.bookmode .pad .btn{width:60px;height:60px}
 .cxq summary{cursor:pointer;font-weight:700;min-height:28px}
 .cxq p{margin:8px 0 0;color:var(--soft)}
 /* animation */
+/* Klip: bogen som korte klip (krog → korte linjer → belønning → næste krog) */
+.kp{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;color:#fff;background:radial-gradient(120% 90% at 50% 30%,hsl(var(--kh,250) 55% 26%),hsl(calc(var(--kh,250) + 40) 60% 9%));transition:background .9s ease;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.kp.hide{display:none}
+.kp-top{display:flex;align-items:center;gap:12px;padding:12px 14px 6px}
+.kp-x{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:20px;cursor:pointer;flex:none}
+.kp-meta{flex:1;min-width:0}
+.kp-ch{font:700 14px/1.3 system-ui,sans-serif;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px}
+.kp-segs{display:flex;gap:3px}
+.kp-segs i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden;position:relative}
+.kp-segs i b{position:absolute;inset:0 auto 0 0;background:#ffd23f;border-radius:3px;transition:width .3s}
+.kp-streak{font:800 16px system-ui,sans-serif;min-width:54px;text-align:right}
+.kp-stage{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 18px;overflow:hidden;cursor:pointer}
+.kp-img{max-width:min(92vw,620px);max-height:34vh;margin-bottom:18px;border-radius:16px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.45);background:#fff;animation:kpIn .35s ease both}
+.kp-img img{display:block;max-width:100%;max-height:34vh;object-fit:contain}
+.kp-prev{font:600 clamp(17px,3.2vw,24px)/1.35 var(--kpf);opacity:.42;text-align:center;max-width:22ch;min-height:1.4em;margin-bottom:14px;letter-spacing:.03em;word-spacing:.12em}
+.kp-cap{font:800 clamp(30px,7.2vw,64px)/1.22 var(--kpf);text-align:center;max-width:15ch;letter-spacing:.035em;word-spacing:.16em;text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 24px rgba(0,0,0,.25);min-height:2.6em;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:0 .32em}
+.kp-cap .kw{display:inline-block;border-radius:.22em;padding:0 .08em;transition:background .12s,color .12s,transform .12s}
+.kp-cap .kw.key{color:#ffd23f}
+.kp-cap .kw.on{background:#ffd23f;color:#1b1e2b;transform:scale(1.06);text-shadow:none}
+.kp-cap.pop{animation:kpPop .22s cubic-bezier(.2,.9,.3,1.3) both}
+.kp-cap.pop.back{animation:kpBackIn .22s ease both}
+.kp-cap.h{color:#ffd23f;font-size:clamp(34px,8vw,72px);max-width:13ch}
+@keyframes kpPop{from{opacity:0;transform:translateY(22px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes kpBackIn{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
+@keyframes kpIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.kp-card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:22px;text-align:center;background:inherit;animation:kpIn .3s ease both;cursor:default}
+.kp-card.hide{display:none}
+.kp-card .tag{font:800 13px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#ffd23f;color:#1b1e2b;padding:6px 12px;border-radius:999px}
+.kp-card h2{font:800 clamp(28px,6vw,52px)/1.15 var(--kpf);margin:0;max-width:16ch}
+.kp-card .q{font:700 clamp(22px,4.6vw,38px)/1.4 var(--kpf);max-width:24ch;letter-spacing:.03em;word-spacing:.12em}
+.kp-card .q u{display:inline-block;min-width:4.5em;border-bottom:4px solid #ffd23f;text-decoration:none;color:#ffd23f}
+.kp-card .sub{font:500 16px/1.5 system-ui,sans-serif;opacity:.8;max-width:34ch}
+.kp-card .opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.kp-card .opts button{font:800 clamp(20px,4vw,30px) var(--kpf);padding:12px 22px;border-radius:16px;border:0;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;min-height:56px;letter-spacing:.03em}
+.kp-card .opts button.ok{background:#2ee6b6;color:#0d2a22}
+.kp-card .opts button.no{background:#e8453c}
+.kp-card .go{font:800 20px system-ui,sans-serif;padding:14px 26px;border-radius:999px;border:0;background:#ffd23f;color:#1b1e2b;cursor:pointer;min-height:54px}
+.kp-card .ghost{font:700 16px system-ui,sans-serif;padding:10px 18px;border-radius:999px;border:0;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;min-height:44px}
+.kp-card .ring{width:64px;height:64px}
+.kp-card .stats{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;font:700 15px system-ui,sans-serif;opacity:.9}
+.kp-card .stats b{display:block;font-size:30px;color:#ffd23f}
+.kp-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px 12px 14px}
+.kp-b{min-height:48px;padding:0 16px;border-radius:999px;border:0;background:rgba(255,255,255,.15);color:#fff;font:700 16px system-ui,sans-serif;cursor:pointer}
+.kp-b.sm{min-height:40px;width:40px;padding:0;font-size:20px}
+.kp-b[aria-pressed=true]{background:#fff;color:#1b1e2b}
+.kp-b.main{background:#ffd23f;color:#1b1e2b;padding:0 24px}
+.kp-wpm{display:flex;align-items:center;gap:6px;font:700 14px system-ui,sans-serif}
+.kp-wpm.hide{display:none}
+@media (max-width:560px){.kp-b{padding:0 12px;font-size:15px}.kp-b.main{padding:0 18px}}
+@media (prefers-reduced-motion:reduce){.kp-cap.pop,.kp-img,.kp-card{animation:none}.kp{transition:none}}
 /* illustrationer i bogen */
 .imgw{display:inline-block;vertical-align:-.4em;height:1.6em;padding:0;margin:0 .3em 0 0;border:0;border-radius:6px;background:none;cursor:zoom-in;box-shadow:0 0 0 2px var(--sun),0 2px 6px rgba(0,0,0,.25);overflow:hidden;line-height:0;text-indent:0}
 .imgw img{height:100%;width:auto;max-width:3.6em;object-fit:cover;display:block}
@@ -457,6 +507,7 @@ input[type=range]{width:100%;height:32px;accent-color:#1d2550}
   <button class="btn" id="tocBtn" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="lbl">Indhold</span></button>
   <button class="btn" id="bmBtn" aria-label="Sæt bogmærke" title="Sæt bogmærke (B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span class="lbl opt">Bogmærke</span></button>
   <button class="btn" id="noteBtn" aria-label="Noter til kapitlet" title="Noter til kapitlet (N)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span class="lbl opt">Noter</span></button>
+  <button class="btn" id="klipBtn" aria-label="Klip – læs bogen som korte klip" title="Klip: læs bogen som korte klip (K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 9.2v5.6l4.6-2.8z" fill="currentColor"/></svg><span class="lbl opt">Klip</span></button>
   <button class="btn" id="zoomOut" aria-label="Mindre">−</button>
   <button class="btn" id="zoomIn" aria-label="Større">+</button>
   <button class="btn" id="autoBtn" aria-pressed="false" title="Auto: linealen går selv videre (uden lyd)"><svg viewBox="0 0 24 24" fill="currentColor" id="autoIco"><path d="M8 5v14l11-7z"/></svg><span class="lbl opt">Auto</span></button>
@@ -614,6 +665,26 @@ input[type=range]{width:100%;height:32px;accent-color:#1d2550}
     <p class="animnote">Tegnet og skrevet af Claude ud fra kapitlet – en fortolkning, ikke bogens egne billeder. Kan indeholde fejl.</p>
   </div>
 </div>
+<div class="kp hide" id="klip" role="dialog" aria-label="Klip – bogen som korte klip">
+  <div class="kp-top">
+    <button class="kp-x" id="kpClose" aria-label="Luk klip">✕</button>
+    <div class="kp-meta"><div class="kp-ch" id="kpCh"></div><div class="kp-segs" id="kpSegs"></div></div>
+    <div class="kp-streak" id="kpStreak" title="Klip i træk"></div>
+  </div>
+  <div class="kp-stage" id="kpStage">
+    <div class="kp-img hide" id="kpImg"><img alt=""></div>
+    <div class="kp-prev" id="kpPrev" aria-hidden="true"></div>
+    <div class="kp-cap" id="kpCap" aria-live="polite"></div>
+    <div class="kp-card hide" id="kpCard"></div>
+  </div>
+  <div class="kp-bar">
+    <button class="kp-b" id="kpBack" aria-label="Tilbage">◀</button>
+    <button class="kp-b" id="kpVoice" aria-pressed="false" title="Læs med: stemmen læser, og ordene lyser op">🔊 Læs med</button>
+    <button class="kp-b" id="kpAuto" aria-pressed="false" title="Kør selv i dit tempo">⏵ Auto</button>
+    <span class="kp-wpm hide" id="kpWpmBox"><button class="kp-b sm" id="kpSlow" aria-label="Langsommere">–</button><span id="kpWpm"></span><button class="kp-b sm" id="kpFast" aria-label="Hurtigere">+</button></span>
+    <button class="kp-b main" id="kpNext" aria-label="Videre">Videre ▶</button>
+  </div>
+</div>
 <div class="animwrap hide" id="imgWrap" role="dialog" aria-label="Illustration fra bogen">
   <div class="imgbox">
     <img id="imgBig" alt="">
@@ -730,6 +801,7 @@ input[type=range]{width:100%;height:32px;accent-color:#1d2550}
     <button class="btn" id="pmGame">Læsespil</button>
     <button class="btn" id="pmHw">Lektie</button>
     <button class="btn" id="pmNote">Noter</button>
+    <button class="btn" id="pmKlip">Klip</button>
     <button class="btn" id="pmSmall" aria-label="Mindre skrift">A−</button>
     <button class="btn" id="pmBig" aria-label="Større skrift">A+</button>
     <button class="btn" id="pmTheme">Lys</button>
@@ -1523,6 +1595,319 @@ function ntPrintAll(items) {
     f.onload = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { toast('Udskrivning virker ikke her – brug Kopiér alle og udskriv fra fx Word.', 4000); } setTimeout(() => f.remove(), 60000); };
   } catch (e) { toast('Udskrivning virker ikke her – brug Kopiér alle og udskriv fra fx Word.', 4000); }
 }
+
+/* ---------- Klip: bogen fortalt som korte klip ----------
+   Det, YouTube-klip gør for at holde på opmærksomheden – men kun det, der også hjælper læsningen:
+   · krog før hvert klip: en sætning fra klippet med et ord, der mangler (et "hul", man vil have lukket)
+   · korte bidder: et klip er 3–6 sætninger, og teksten kommer som korte linjer på 2–6 ord, i hendes tempo
+   · noget nyt hele tiden: hver linje glider ind, hver sætning får sin egen farve, vigtige ord lyser,
+     og bogens egne billeder dukker op, hvor de hører til (ingen pynt, der ikke har med teksten at gøre)
+   · forrige linje står svagt ovenover, og man kan altid gå tilbage (at kigge tilbage hjælper forståelsen)
+   · belønning: hullet lukkes med et lille spørgsmål – og så venter næste krog, som i "næste video" */
+const KP_STOP = new Set('og men eller for så at som der når hvis fordi mens til fra med på i om af efter før under over ved hos uden mod gennem hvor hvad hvem da end and but or so that which who when if because while to from with on in of at for by about into than as'.split(' '));
+const KP_FUNC = new Set('og i jeg det at en den til er som på de med han af for ikke der var mig sig men et har om vi min havde ham hun nu over da fra du ud sin dem os op man hans hvor eller hvad skal selv her alle vil blev kunne ind når være dog noget ville jo deres efter ned skulle denne end dette mit også under have dig anden hende mine alt meget sit sine vor mod disse hvis din nogle hos blive mange ad bliver hendes været thi jer sådan the a an and of to in is it that was he she for on are as with his her they at be this from or had by not but what all were we when your can said there use each which do how their if will up other about out many then them these so some would make like him into time has look two more write go see number no way could people my than first been call who its now find long down day did get come made may part'.split(' '));
+const kpClean = t => t.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+let kp = null;
+function kpWordsAt(s) { return (sections[s] && sections[s].words) || []; }
+function kpStartPos() {
+  if (S.view === 'book' && bk.sec >= 0 && bk.bl[bk.bi]) return {s: bk.sec, k: bk.bl[bk.bi].ks[0]};
+  for (let s = 0; s < sections.length; s++) { const ws = sections[s].words; for (let k = 0; k < ws.length; k++) if (ws[k].li >= idx) return {s, k}; }
+  return {s: 0, k: 0};
+}
+// sætninger i et afsnit (overskrifter er deres egen "sætning")
+function kpSentences(s) {
+  const sec = sections[s], ws = sec.words, out = [];
+  for (const p of sec.paras) {
+    const head = /^h/.test(p.tag);
+    let a = p.k0;
+    for (let k = p.k0; k < p.k1; k++) {
+      const last = k === p.k1 - 1;
+      if (last || (!head && isSentEnd(ws[k].t) && ws[k + 1] && startsUpper(ws[k + 1].t)) || (!head && k - a >= 34 && /[,;:]$/.test(ws[k].t))) { out.push({a, b: k + 1, head}); a = k + 1; }
+    }
+  }
+  return out;
+}
+// korte linjer: brud efter tegn, før små bindeord – højst 6 ord og ca. 30 tegn
+function kpPhrases(ws, a, b) {
+  const out = []; let cur = [], len = 0;
+  const push = () => { if (cur.length) out.push(cur); cur = []; len = 0; };
+  for (let k = a; k < b; k++) {
+    const t = ws[k].t, low = kpClean(t).toLowerCase();
+    if (cur.length >= 2 && (KP_STOP.has(low) && len >= 12)) push();
+    if (cur.length && (cur.length >= 6 || len + t.length > 30)) push();
+    cur.push(k); len += t.length + 1;
+    if (/[,;:–—)]$/.test(t) && cur.length >= 2) push();
+  }
+  push();
+  for (let i = out.length - 1; i > 0; i--) if (out[i].length === 1 && out[i - 1].length < 6) { out[i - 1].push(...out[i]); out.splice(i, 1); }   // ingen enlige ord
+  return out;
+}
+const kpIsKey = t => { const c = kpClean(t); return c.length >= 8 || /\d/.test(c); };
+// et klip: 3–6 sætninger (ca. 40–90 ord) inden for samme afsnit
+function kpBuildClips(s) {
+  const sents = kpSentences(s), clips = []; let cur = null, n = 0;
+  for (const st of sents) {
+    if (st.head) { if (cur) { clips.push(cur); cur = null; n = 0; } clips.push({head: true, sents: [st]}); continue; }
+    if (!cur) { cur = {sents: []}; n = 0; }
+    cur.sents.push(st); n += st.b - st.a;
+    if (n >= 42 && (cur.sents.length >= 3 || n >= 70)) { clips.push(cur); cur = null; }
+  }
+  if (cur) { if (n < 18 && clips.length && !clips[clips.length - 1].head) clips[clips.length - 1].sents.push(...cur.sents); else clips.push(cur); }
+  return clips;
+}
+// krogen: et indholdsord fra klippet (helst ikke fra første sætning), som mangler – og to "forkerte" ord fra samme klip
+function kpHook(s, clip) {
+  const ws = kpWordsAt(s), cand = [];
+  clip.sents.forEach((st, si) => { for (let k = st.a; k < st.b; k++) { const c = kpClean(ws[k].t), lw = c.toLowerCase();
+    if (c.length >= 5 && !KP_FUNC.has(lw) && !/\d/.test(c) && !(k > st.a && /^\p{Lu}/u.test(c) && c.length < 4)) cand.push({k, si, c, score: c.length + (si > 0 ? 4 : 0) + (k > st.a ? 1 : 0)}); } });
+  if (cand.length < 3) return null;
+  cand.sort((x, y) => y.score - x.score);
+  const ans = cand[0], st = clip.sents[ans.si];
+  // vis højst ca. 14 ord omkring hullet – de forkerte svar må ikke stå i det, der vises
+  let a = Math.max(st.a, ans.k - 7), b = Math.min(st.b, ans.k + 7);
+  const shown = new Set(); for (let k = a; k < b; k++) shown.add(kpClean(ws[k].t).toLowerCase());
+  const uniq = new Set([ans.c.toLowerCase()]), wrong = [];
+  const ok = c => { const lw = c.c.toLowerCase(); return !uniq.has(lw) && !shown.has(lw); };
+  for (const c of cand.slice(1)) { if (ok(c) && Math.abs(c.c.length - ans.c.length) <= 5) { uniq.add(c.c.toLowerCase()); wrong.push(c.c); } if (wrong.length >= 2) break; }
+  for (const c of cand) { if (wrong.length >= 2) break; if (ok(c)) { uniq.add(c.c.toLowerCase()); wrong.push(c.c); } }
+  if (wrong.length < 2) return null;
+  const parts = []; for (let k = a; k < b; k++) parts.push(k === ans.k ? '<u>&nbsp;</u>' + esc(ws[k].t.slice(ws[k].t.indexOf(kpClean(ws[k].t)) + kpClean(ws[k].t).length)) : esc(ws[k].t));
+  return {k: ans.k, answer: ans.c, opts: [ans.c, ...wrong].sort(() => Math.random() - .5), html: (a > st.a ? '… ' : '') + parts.join(' ') + (b < st.b ? ' …' : '')};
+}
+function kpOpen() {
+  if (!book || !sections.length) { toast('Åbn en bog først.'); return; }
+  if (reading) stopReading(); stopAuto(); if (synth) synth.cancel();
+  const st = kpStartPos(); let s = st.s;
+  // find det klip, der indeholder startordet
+  const clips = kpBuildClips(s); let c = clips.findIndex(cl => cl.sents.some(x => st.k >= x.a && st.k < x.b)); if (c < 0) c = 0;
+  kp = {s, clips, c, sent: 0, ph: 0, phrases: null, voice: !!S.kpVoice, auto: !!S.kpAuto, wpm: S.kpWpm || 90, streak: 0, done: 0, right: 0, words: 0, t0: Date.now(), timer: 0, speakTok: 0, hook: null, hue: 250, breakShown: false};
+  const ff = getComputedStyle(bkFlow).fontFamily || 'system-ui';
+  $('klip').style.setProperty('--kpf', ff);
+  $('klip').classList.remove('hide'); document.body.classList.add('kp-on');
+  kpUI(); kpStartClip(true);
+}
+function kpClose() {
+  if (!kp) return;
+  kpStopTimers(); if (synth) synth.cancel();
+  const sec = sections[kp.s], cl = kp.clips[kp.c];
+  let li = null;
+  if (sec && cl) { const st = cl.sents[Math.min(kp.sent, cl.sents.length - 1)]; const w = sec.words[st ? st.a : 0]; if (w) li = w.li; }
+  $('klip').classList.add('hide'); document.body.classList.remove('kp-on');
+  const msg = kp.done ? `Du læste ${kp.done} klip og ${kp.words} ord.` : '';
+  kp = null;
+  if (li != null) goLine(li);
+  if (msg) toast(msg, 3500);
+}
+function kpStopTimers() { if (kp) { clearTimeout(kp.timer); kp.timer = 0; kp.speakTok++; } }
+function kpUI() {
+  $('kpVoice').setAttribute('aria-pressed', String(kp.voice));
+  $('kpAuto').setAttribute('aria-pressed', String(kp.auto));
+  $('kpWpmBox').classList.toggle('hide', !kp.auto || kp.voice);
+  $('kpWpm').textContent = kp.wpm + ' ord/min';
+  $('kpStreak').textContent = kp.streak ? '🔥 ' + kp.streak : '';
+}
+function kpSegs() {
+  const box = $('kpSegs'), n = kp.clips.length, one = n > 24, segs = one ? 1 : n;   // mange klip: én samlet linje
+  if (box.childElementCount !== segs) box.innerHTML = Array.from({length: segs}, () => '<i><b></b></i>').join('');
+  const cl = kp.clips[kp.c], tot = cl ? cl.sents.length : 1;
+  const frac = Math.min(1, (kp.sent + (kp.phrases ? kp.ph / Math.max(1, kp.phrases.length) : 0)) / tot);
+  box.querySelectorAll('b').forEach((b, i) => { b.style.width = one ? ((kp.c + frac) / n * 100).toFixed(1) + '%' : i < kp.c ? '100%' : i > kp.c ? '0%' : Math.round(frac * 100) + '%'; });
+  const sec = sections[kp.s]; $('kpCh').textContent = (sec && sec.title ? sec.title : bookMeta.title || '') + ` · klip ${kp.c + 1} af ${n}`;
+}
+function kpCard(html, onShow) { const c = $('kpCard'); c.innerHTML = html; c.classList.remove('hide'); $('kpCap').textContent = ''; $('kpPrev').textContent = ''; $('kpImg').classList.add('hide'); onShow && onShow(c); }
+function kpHideCard() { $('kpCard').classList.add('hide'); $('kpCard').innerHTML = ''; }
+function kpStartClip(first) {
+  kpStopTimers(); if (synth) synth.cancel();
+  const cl = kp.clips[kp.c];
+  if (!cl) { kpNextSection(); return; }
+  kp.sent = 0; kp.ph = 0; kp.phrases = null; kp.hook = cl.head ? null : kpHook(kp.s, cl);
+  kpSegs();
+  if (cl.head) { kpPlaySentence(); return; }   // en overskrift er sit eget lille "titelkort"
+  // pause-forslag efter et stykke tid (ingen uendelig rulning)
+  if (!kp.breakShown && (Date.now() - kp.t0 > 15 * 60000 || kp.done >= 12)) { kp.breakShown = true; kpBreakCard(); return; }
+  if (kp.hook) {
+    kpCard(`<span class="tag">Find ordet</span>
+      <div class="q">${kp.hook.html}</div>
+      <div class="sub">Et ord mangler. Læs klippet – så finder du det.</div>
+      <button class="go" id="kpGo">Start ▶</button>`, c => { c.querySelector('#kpGo').onclick = e => { e.stopPropagation(); kpHideCard(); kpPlaySentence(); }; });
+    kpHookTimer();
+  } else { kpHideCard(); kpPlaySentence(); }
+}
+// i "Læs med" og "Auto" går krogen selv videre, når der har været tid til at læse den
+function kpHookTimer() {
+  if (!kp || !(kp.voice || kp.auto)) return;
+  const n = (($('kpCard').querySelector('.q') || {}).textContent || '').split(/\s+/).length;
+  clearTimeout(kp.timer);
+  kp.timer = setTimeout(() => { if (kp && !$('kpCard').classList.contains('hide') && $('kpCard').querySelector('#kpGo')) { kpHideCard(); kpPlaySentence(); } }, Math.max(3200, n * 60000 / kp.wpm + 1500));
+}
+function kpPlaySentence() {
+  const cl = kp.clips[kp.c], st = cl && cl.sents[kp.sent]; if (!st) { kpEndClip(); return; }
+  const ws = kpWordsAt(kp.s);
+  kp.phrases = st.head ? [Array.from({length: st.b - st.a}, (_, i) => st.a + i)] : kpPhrases(ws, st.a, st.b);
+  kp.ph = 0;
+  kp.hue = (kp.hue + 37 + Math.round(Math.random() * 40)) % 360; $('klip').style.setProperty('--kh', kp.hue);   // ny sætning, ny farve
+  // bogens egne billeder i sætningen vises over teksten
+  const img = (() => { for (let k = st.a; k < st.b; k++) { const w = ws[k]; const n = (w.imgs || [])[0] ?? (w.imgsAfter || [])[0]; if (n != null) { const im = bookImgs()[n]; if (im && im.url) return im; } } return null; })();
+  const box = $('kpImg'); if (img) { box.querySelector('img').src = img.url; box.classList.remove('hide'); } else box.classList.add('hide');
+  kpShowPhrase(false);
+  if (kp.voice) kpSpeakFrom(0);
+  else if (kp.auto) kpAutoNext();
+}
+function kpShowPhrase(back) {
+  const ws = kpWordsAt(kp.s), ph = kp.phrases[kp.ph], cl = kp.clips[kp.c], st = cl.sents[kp.sent];
+  const cap = $('kpCap');
+  cap.className = 'kp-cap' + (st.head ? ' h' : '');
+  cap.innerHTML = ph.map(k => `<span class="kw${!st.head && kpIsKey(ws[k].t) ? ' key' : ''}" data-k="${k}">${esc(ws[k].t)}</span>`).join(' ');
+  void cap.offsetWidth; cap.classList.add('pop'); if (back) cap.classList.add('back');
+  const prev = kp.ph > 0 ? kp.phrases[kp.ph - 1] : null;
+  $('kpPrev').textContent = prev ? prev.map(k => ws[k].t).join(' ') : '';
+  kpSegs();
+}
+function kpHi(k) { $('kpCap').querySelectorAll('.kw').forEach(e => e.classList.toggle('on', +e.dataset.k === k)); }
+// stemmen læser resten af sætningen fra en linje; linjerne skifter med, og ordet lyser op
+function kpSpeakFrom(ph0) {
+  const ws = kpWordsAt(kp.s), tok = ++kp.speakTok, ks = kp.phrases.slice(ph0).flat();
+  if (!ks.length) return;
+  let text = '', at = []; ks.forEach(k => { at.push(text.length); text += ws[k].t + ' '; });
+  speak(text.trim(), {lang: bookLang(), rate: S.rate || 1,
+    onWord: ci => { if (!kp || tok !== kp.speakTok) return; let j = 0; while (j + 1 < at.length && at[j + 1] <= ci) j++; const k = ks[j];
+      const pi = kp.phrases.findIndex(p => p.includes(k)); if (pi >= 0 && pi !== kp.ph) { kp.ph = pi; kpShowPhrase(false); } kpHi(k); },
+    onEnd: () => { if (!kp || tok !== kp.speakTok) return; kp.timer = setTimeout(() => { if (kp && tok === kp.speakTok) kpNextSentence(); }, 450); }});
+}
+function kpAutoNext() {
+  clearTimeout(kp.timer);
+  const ws = kpWordsAt(kp.s), ph = kp.phrases[kp.ph];
+  const ms = ph.reduce((a, k) => a + 60000 / kp.wpm * (1 + Math.max(0, kpClean(ws[k].t).length - 6) * 0.08), 250) + (/[.!?]$/.test(ws[ph[ph.length - 1]].t) ? 500 : 0);
+  kp.timer = setTimeout(() => { if (kp && kp.auto && $('kpCard').classList.contains('hide')) kpNext(); }, ms);
+}
+function kpNext() {
+  if (!kp) return;
+  const card = $('kpCard');
+  if (!card.classList.contains('hide')) { const b = card.querySelector('#kpGo,#kpGoNext,#kpGoCh,#kpMore'); if (b) b.click(); return; }
+  kpStopTimers(); if (synth && kp.voice) synth.cancel();
+  if (kp.ph + 1 < kp.phrases.length) { kp.ph++; kpShowPhrase(false); if (kp.voice) kpSpeakFrom(kp.ph); else if (kp.auto) kpAutoNext(); return; }
+  kpNextSentence();
+}
+function kpNextSentence() {
+  const cl = kp.clips[kp.c];
+  const st = cl.sents[kp.sent]; if (st && !st.head) kp.words += st.b - st.a;
+  if (kp.sent + 1 < cl.sents.length) { kp.sent++; kpPlaySentence(); return; }
+  kpEndClip();
+}
+function kpBack() {
+  if (!kp || !$('kpCard').classList.contains('hide')) return;
+  kpStopTimers(); if (synth) synth.cancel();
+  if (kp.ph > 0) { kp.ph--; kpShowPhrase(true); return; }
+  if (kp.sent > 0) { kp.sent--; const ws = kpWordsAt(kp.s), st = kp.clips[kp.c].sents[kp.sent]; kp.phrases = st.head ? [Array.from({length: st.b - st.a}, (_, i) => st.a + i)] : kpPhrases(ws, st.a, st.b); kp.ph = kp.phrases.length - 1; kpShowPhrase(true); return; }
+  if (kp.c > 0) { kp.c--; const cl = kp.clips[kp.c]; kp.sent = cl.sents.length - 1; const ws = kpWordsAt(kp.s), st = cl.sents[kp.sent]; kp.phrases = st.head ? [Array.from({length: st.b - st.a}, (_, i) => st.a + i)] : kpPhrases(ws, st.a, st.b); kp.ph = kp.phrases.length - 1; kpShowPhrase(true); }
+}
+// klippet er slut: luk hullet (lille spørgsmål), og vis så næste krog
+function kpEndClip() {
+  kpStopTimers();
+  const cl = kp.clips[kp.c];
+  if (cl.head) { kp.c++; kpStartClip(); return; }
+  kp.done++; kp.streak++; kpUI();
+  const h = kp.hook;
+  if (!h) { kpAfterClip(null); return; }
+  kpCard(`<span class="tag">Hvilket ord manglede?</span>
+    <div class="q">${h.html}</div>
+    <div class="opts">${h.opts.map(o => `<button data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`, c => {
+    c.querySelectorAll('[data-o]').forEach(b => b.onclick = e => {
+      e.stopPropagation();
+      const ok = b.dataset.o.toLowerCase() === h.answer.toLowerCase();
+      c.querySelectorAll('[data-o]').forEach(x => { x.disabled = true; if (x.dataset.o.toLowerCase() === h.answer.toLowerCase()) x.classList.add('ok'); });
+      if (!ok) b.classList.add('no'); else { kp.right++; }
+      c.querySelector('.q').innerHTML = h.html.replace('<u>&nbsp;</u>', `<u>${esc(h.answer)}</u>`);
+      if (kp.voice || ok) speak(ok ? 'Rigtigt!' : 'Ordet var ' + h.answer, {lang: 'da'});
+      setTimeout(() => kpAfterClip(ok), ok ? 900 : 1700);
+    });
+  });
+}
+function kpAfterClip(ok) {
+  if (!kp) return;
+  kp.c++;
+  if (kp.c >= kp.clips.length) { kpNextSection(); return; }
+  const nx = kp.clips[kp.c], h = nx.head ? null : kpHook(kp.s, nx);
+  // "næste video": krogen til næste klip og en kort nedtælling
+  const teaser = nx.head ? `<h2>${esc(kpWordsAt(kp.s).slice(nx.sents[0].a, nx.sents[0].b).map(w => w.t).join(' '))}</h2>` : h ? `<div class="q">${h.html}</div>` : '';
+  kpCard(`<span class="tag">${ok === true ? 'Rigtigt! ✓' : ok === false ? 'Næsten!' : 'Klip færdigt ✓'} · Næste klip</span>
+    ${teaser}
+    <svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="4"/><circle id="kpRing" cx="18" cy="18" r="15" fill="none" stroke="#ffd23f" stroke-width="4" stroke-dasharray="94.2" stroke-dashoffset="0" transform="rotate(-90 18 18)" style="transition:stroke-dashoffset 4s linear"/></svg>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="go" id="kpGoNext">Videre nu ▶</button><button class="ghost" id="kpStopHere">Stop her</button></div>`, c => {
+    const go = () => { if (!kp) return; clearTimeout(kp.timer); kpHideCard(); if (h) { kp.hookPre = h; } kpStartClipPre(h); };
+    c.querySelector('#kpGoNext').onclick = e => { e.stopPropagation(); go(); };
+    c.querySelector('#kpStopHere').onclick = e => { e.stopPropagation(); clearTimeout(kp.timer); kpClose(); };
+    requestAnimationFrame(() => { const r = $('kpRing'); if (r) r.style.strokeDashoffset = '94.2'; });
+    kp.timer = setTimeout(go, 4000);
+  });
+}
+// næste klip starter direkte med den krog, der lige blev vist (ingen dobbelt krog)
+function kpStartClipPre(h) {
+  const cl = kp.clips[kp.c];
+  kp.sent = 0; kp.ph = 0; kp.phrases = null; kp.hook = cl && !cl.head ? (h || kpHook(kp.s, cl)) : null;
+  if (!cl) { kpNextSection(); return; }
+  if (!kp.breakShown && (Date.now() - kp.t0 > 15 * 60000 || kp.done >= 12)) { kp.breakShown = true; kpBreakCard(); return; }
+  kpSegs(); kpPlaySentence();
+}
+function kpNextSection() {
+  if (kp.s + 1 >= sections.length) {
+    kpCard(`<span class="tag">Bogen er slut</span><h2>Flot læst! 🎉</h2>${kpStatsHtml()}<button class="go" id="kpEnd">Luk</button>`, c => { c.querySelector('#kpEnd').onclick = e => { e.stopPropagation(); kpClose(); }; });
+    return;
+  }
+  const doneTitle = sections[kp.s].title;
+  kp.s++; kp.clips = kpBuildClips(kp.s); kp.c = 0;
+  $('kpSegs').innerHTML = '';
+  const nt = sections[kp.s].title;
+  kpCard(`<span class="tag">${doneTitle ? 'Kapitel færdigt ✓' : 'Videre'}</span>${nt ? `<h2>${esc(nt)}</h2>` : ''}${kpStatsHtml()}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="go" id="kpGoCh">Næste kapitel ▶</button><button class="ghost" id="kpStopCh">Stop her</button></div>`, c => {
+    c.querySelector('#kpGoCh').onclick = e => { e.stopPropagation(); kpHideCard(); kpStartClip(true); };
+    c.querySelector('#kpStopCh').onclick = e => { e.stopPropagation(); kpClose(); };
+  });
+}
+function kpStatsHtml() { return `<div class="stats"><span><b>${kp.done}</b>klip</span><span><b>${kp.words}</b>ord</span><span><b>${kp.right}</b>ord fundet</span></div>`; }
+function kpBreakCard() {
+  const min = Math.max(1, Math.round((Date.now() - kp.t0) / 60000));
+  kpCard(`<span class="tag">Pause?</span><h2>Du har læst i ${min} min</h2>${kpStatsHtml()}<div class="sub">Hjernen husker bedre med små pauser. Drik lidt vand, og kom tilbage.</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="go" id="kpPause">Hold pause</button><button class="ghost" id="kpMore">Læs videre</button></div>`, c => {
+    c.querySelector('#kpPause').onclick = e => { e.stopPropagation(); kpClose(); };
+    c.querySelector('#kpMore').onclick = e => { e.stopPropagation(); kpHideCard(); kpStartClipPre(kp.hook); };
+  });
+}
+$('klipBtn').onclick = kpOpen;
+$('pmKlip').onclick = () => { pureMenu(false); kpOpen(); };
+$('kpClose').onclick = kpClose;
+$('kpNext').onclick = e => { e.stopPropagation(); kpNext(); };
+$('kpBack').onclick = e => { e.stopPropagation(); kpBack(); };
+$('kpStage').addEventListener('click', e => {
+  if (!kp || e.target.closest('.kp-card')) return;
+  const w = e.target.closest('.kw');
+  if (w && !kp.voice) { const t = kpClean(w.textContent); if (t) { kpStopTimers(); kpHi(+w.dataset.k); speak(t, {rate: .85, lang: bookLang(), onEnd: () => setTimeout(() => kpHi(-1), 300)}); } return; }   // tryk på et ord: hør det
+  const r = $('kpStage').getBoundingClientRect();
+  if (e.clientX - r.left < r.width * 0.25) kpBack(); else kpNext();
+});
+$('kpVoice').onclick = e => { e.stopPropagation(); kp.voice = !kp.voice; S.kpVoice = kp.voice; save(); kpUI(); kpStopTimers(); if (synth) synth.cancel();
+  const cardUp = !$('kpCard').classList.contains('hide');
+  if (cardUp) kpHookTimer(); else if (kp.voice && kp.phrases) kpSpeakFrom(kp.ph); else if (kp.auto && kp.phrases) kpAutoNext(); };
+$('kpAuto').onclick = e => { e.stopPropagation(); kp.auto = !kp.auto; S.kpAuto = kp.auto; save(); kpUI();
+  if (!$('kpCard').classList.contains('hide')) { if (kp.auto) kpHookTimer(); else kpStopTimers(); return; }
+  if (kp.auto && !kp.voice && kp.phrases) kpAutoNext(); else if (!kp.auto) kpStopTimers(); };
+$('kpSlow').onclick = e => { e.stopPropagation(); kp.wpm = Math.max(30, kp.wpm - 10); S.kpWpm = kp.wpm; save(); kpUI(); };
+$('kpFast').onclick = e => { e.stopPropagation(); kp.wpm = Math.min(250, kp.wpm + 10); S.kpWpm = kp.wpm; save(); kpUI(); };
+document.addEventListener('keydown', e => {
+  if (!kp) return;
+  const k = e.key;
+  if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); kpClose(); return; }
+  if (e.target.matches && e.target.matches('input,textarea,select')) return;
+  if (k === ' ' || k === 'ArrowRight' || k === 'ArrowDown' || k === 'Enter' || k === 'PageDown') {
+    e.preventDefault(); e.stopPropagation();
+    const card = $('kpCard'); if (!card.classList.contains('hide')) { const b = card.querySelector('#kpGo,#kpGoNext,#kpGoCh,#kpMore'); if (b) b.click(); return; }
+    kpNext(); return;
+  }
+  if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') { e.preventDefault(); e.stopPropagation(); kpBack(); return; }
+  if (k === 'l' || k === 'L') { e.preventDefault(); e.stopPropagation(); $('kpVoice').click(); return; }
+  e.stopPropagation();
+}, true);
+window.__kp = () => kp && {s: kp.s, c: kp.c, n: kp.clips.length, sent: kp.sent, ph: kp.ph, phrase: $('kpCap').textContent, card: !$('kpCard').classList.contains('hide') ? $('kpCard').innerText.slice(0, 200) : null, hook: kp.hook && kp.hook.answer, done: kp.done, right: kp.right, words: kp.words};
 
 /* ---------- illustrationer: fremviser og galleri ---------- */
 let imgCur = -1;
@@ -4828,6 +5213,7 @@ document.addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('#chatWrap')) return;   // skriver hun i samtalen, er tasterne hendes
   }
   if (e.target.closest && e.target.closest('#tabNt')) { if (e.key === 'Escape') { ntStopAll(); e.target.blur && e.target.blur(); } return; }   // skriver hun noter, er tasterne hendes
+  if ((e.key === 'k' || e.key === 'K') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.matches('input,select,textarea') && book && !kp && !chatOpenNow() && !trOpenNow()) { e.preventDefault(); kpOpen(); return; }
   if ((e.key === 'n' || e.key === 'N') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.matches('input,select,textarea') && (pages.length || epub) && !chatOpenNow() && !trOpenNow()) { e.preventDefault(); openNotes(); return; }
   if (e.key === 'Escape' && !$('animWrap').classList.contains('hide')) { animClose(); return; }
   if (e.key === 'Escape' && Pix.isOpen()) { Pix.close(); return; }
