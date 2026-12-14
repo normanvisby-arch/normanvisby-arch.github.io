@@ -338,6 +338,21 @@ body.bookmode .pad .btn{width:60px;height:60px}
 .cxq summary{cursor:pointer;font-weight:700;min-height:28px}
 .cxq p{margin:8px 0 0;color:var(--soft)}
 /* animation */
+/* illustrationer i bogen */
+.imgw{display:inline-block;vertical-align:-.4em;height:1.6em;padding:0;margin:0 .3em 0 0;border:0;border-radius:6px;background:none;cursor:zoom-in;box-shadow:0 0 0 2px var(--sun),0 2px 6px rgba(0,0,0,.25);overflow:hidden;line-height:0;text-indent:0}
+.imgw img{height:100%;width:auto;max-width:3.6em;object-fit:cover;display:block}
+.imgbox{background:var(--panel);color:var(--ink);border-radius:18px;padding:12px;max-width:min(96vw,1100px);max-height:94vh;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.imgbox img{max-width:100%;max-height:68vh;object-fit:contain;border-radius:10px;background:#fff;align-self:center}
+.imgcap{font:400 19px/1.6 'Atkinson Hyperlegible',system-ui,sans-serif;max-height:20vh;overflow:auto;padding:0 6px;white-space:pre-wrap}
+.imgcap:empty{display:none}
+.imgcap .nw.on{background:color-mix(in srgb,var(--rc,#ffd23f) 75%,transparent);color:#1b1e2b;border-radius:4px}
+.imgbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.imgbar .btn{min-height:44px}
+#imgNo{font-size:14px;color:var(--soft);min-width:60px;text-align:center}
+.imggrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 16px}
+.imggrid button{border:0;padding:0;border-radius:10px;overflow:hidden;background:#fff;aspect-ratio:1;cursor:zoom-in;box-shadow:inset 0 0 0 1px var(--line)}
+.imggrid img{width:100%;height:100%;object-fit:cover;display:block}
+.imgh{font-weight:700;margin:4px 0 2px}
 .animwrap{position:fixed;inset:0;z-index:40;background:rgba(8,10,20,.72);display:flex;align-items:center;justify-content:center;padding:14px}
 .animpanel{width:min(1040px,100%);max-height:100%;overflow:auto;background:var(--panel);border-radius:20px;padding:clamp(14px,2.2vw,24px);box-shadow:0 30px 90px rgba(0,0,0,.5)}
 .animhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
@@ -523,12 +538,14 @@ input[type=range]{width:100%;height:32px;accent-color:#1d2550}
     <button class="btn" data-tab="ch" aria-pressed="true">Kapitler</button>
     <button class="btn" data-tab="bm" aria-pressed="false">Bogmærker</button>
     <button class="btn" data-tab="nt" aria-pressed="false">Noter</button>
+    <button class="btn hide" data-tab="im" aria-pressed="false" id="tabImBtn">Billeder</button>
   </div>
   <div class="dbody" id="tabCh"><div class="empty-note">Åbn en PDF for at se kapitlerne.</div></div>
   <div class="dbody hide" id="tabBm">
     <div class="dtop"><button class="btn main" id="bmAdd">+ Bogmærke her</button></div>
     <div id="bmList"></div>
   </div>
+  <div class="dbody hide" id="tabIm"></div>
   <div class="dbody hide" id="tabNt"><div class="empty-note">Åbn en bog for at skrive noter til kapitlerne.</div></div>
 </aside>
 <main id="view">
@@ -595,6 +612,20 @@ input[type=range]{width:100%;height:32px;accent-color:#1d2550}
       <section><h3>Tænk over</h3><div id="cxQs"></div></section>
     </div>
     <p class="animnote">Tegnet og skrevet af Claude ud fra kapitlet – en fortolkning, ikke bogens egne billeder. Kan indeholde fejl.</p>
+  </div>
+</div>
+<div class="animwrap hide" id="imgWrap" role="dialog" aria-label="Illustration fra bogen">
+  <div class="imgbox">
+    <img id="imgBig" alt="">
+    <div class="imgcap" id="imgCap"></div>
+    <div class="imgbar">
+      <button class="btn" id="imgPrev" aria-label="Forrige billede">◀</button>
+      <span id="imgNo"></span>
+      <button class="btn" id="imgNext" aria-label="Næste billede">▶</button>
+      <button class="btn" id="imgSay">🔊 Læs billedteksten</button>
+      <button class="btn" id="imgGo">Gå til stedet</button>
+      <button class="btn main" id="imgClose">Luk</button>
+    </div>
   </div>
 </div>
 <div class="animwrap hide" id="animWrap" role="dialog" aria-label="Animation af resuméet">
@@ -1038,6 +1069,7 @@ async function renderAll(first) {
   if (first) { finishMeta(); if (keepIdx === 0) idx = contentStart(); if (rec) { rec.title = bookMeta.title; rec.pages = pages.length; recSave(); } }
   reanchorBms();
   buildBook();
+  syncImgTab();
   detLang = detectLang(); bkFlow.lang = bookLang(); syncUI(); if (rec) { rec.dl = detLang; recSave(); }
   renderChapters(); renderBookmarks();
   if (S.view === 'book') {
@@ -1335,7 +1367,7 @@ function openNotes(i) {
   if (!chapters.length) { toast('Åbn en bog for at skrive noter.'); return; }
   if (!$('drawer').classList.contains('open')) toggleDrawer(true);
   document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-pressed', x.dataset.tab === 'nt'));
-  $('tabCh').classList.add('hide'); $('tabBm').classList.add('hide'); $('tabNt').classList.remove('hide');
+  $('tabCh').classList.add('hide'); $('tabBm').classList.add('hide'); $('tabIm').classList.add('hide'); $('tabNt').classList.remove('hide');
   ntFlush(); ntCh = i === undefined || i < 0 ? Math.max(0, curChapter()) : i;
   renderNotes(true);
 }
@@ -1490,6 +1522,66 @@ function ntPrintAll(items) {
     f.srcdoc = html;
     f.onload = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { toast('Udskrivning virker ikke her – brug Kopiér alle og udskriv fra fx Word.', 4000); } setTimeout(() => f.remove(), 60000); };
   } catch (e) { toast('Udskrivning virker ikke her – brug Kopiér alle og udskriv fra fx Word.', 4000); }
+}
+
+/* ---------- illustrationer: fremviser og galleri ---------- */
+let imgCur = -1;
+const imgList = () => bookImgs().map((im, n) => ({im, n})).filter(x => x.im.url && imgAt[x.n] != null);
+function chapterOfLi(li) { let c = -1; chapters.forEach((ch, i) => { if (!ch.lvl && ch.li <= li) c = i; }); return c; }
+function openImg(n) {
+  const im = bookImgs()[n]; if (!im || !im.url) return;
+  if (reading) stopReading(); if (typeof stopAuto === 'function') stopAuto(); imgStopSay();
+  imgCur = n;
+  $('imgBig').src = im.url; $('imgBig').alt = im.cap || 'Illustration';
+  $('imgCap').textContent = im.cap || '';
+  const L = imgList(), pos = L.findIndex(x => x.n === n);
+  $('imgNo').textContent = pos >= 0 ? `${pos + 1} af ${L.length}` : '';
+  $('imgPrev').disabled = pos <= 0; $('imgNext').disabled = pos < 0 || pos >= L.length - 1;
+  $('imgSay').classList.toggle('hide', !im.cap); $('imgSay').textContent = '🔊 Læs billedteksten';
+  $('imgWrap').classList.remove('hide'); setTimeout(() => $('imgClose').focus(), 30);
+}
+function closeImg() { imgStopSay(); $('imgWrap').classList.add('hide'); imgCur = -1; }
+function imgStep(d) { const L = imgList(), pos = L.findIndex(x => x.n === imgCur); const nx = L[pos + d]; if (nx) openImg(nx.n); }
+let imgSaying = false;
+function imgStopSay() { if (imgSaying) { imgSaying = false; sayId++; if (synth) synth.cancel(); } const b = $('imgSay'); if (b) b.textContent = '🔊 Læs billedteksten'; const c = $('imgCap'), im = bookImgs()[imgCur]; if (c && im) c.textContent = im.cap || ''; }
+function imgSay() {
+  const im = bookImgs()[imgCur]; if (!im || !im.cap) return;
+  if (imgSaying) { imgStopSay(); return; }
+  const text = im.cap, c = $('imgCap'), map = []; let html = '', at = 0;
+  text.split(/(\s+)/).forEach(tok => { if (!tok) return; if (/^\s+$/.test(tok)) html += ' '; else { map.push(at); html += `<span class="nw" data-a="${at}">${esc(tok)}</span>`; } at += tok.length; });
+  c.innerHTML = html; imgSaying = true; $('imgSay').textContent = '■ Stop';
+  speak(text, {lang: bookLang(),
+    onWord: ci => { let a = -1; for (const m of map) { if (m <= ci) a = m; else break; } c.querySelectorAll('.nw.on').forEach(x => x.classList.remove('on')); const e = c.querySelector(`.nw[data-a="${a}"]`); if (e) e.classList.add('on'); },
+    onEnd: () => { imgSaying = false; imgStopSay(); }});
+}
+$('imgPrev').onclick = () => imgStep(-1);
+$('imgNext').onclick = () => imgStep(1);
+$('imgSay').onclick = imgSay;
+$('imgClose').onclick = closeImg;
+$('imgGo').onclick = () => { const li = imgAt[imgCur]; closeImg(); if (li != null) { toggleDrawer(false); goLine(li); } };
+$('imgWrap').addEventListener('click', e => { if (e.target.id === 'imgWrap') closeImg(); });
+document.addEventListener('keydown', e => {
+  if ($('imgWrap').classList.contains('hide')) return;
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeImg(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); imgStep(-1); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); imgStep(1); }
+  else if (e.key !== 'Tab' && e.key !== 'Enter' && e.key !== ' ') e.stopPropagation();
+}, true);
+function renderImgTab() {
+  const box = $('tabIm'), L = imgList();
+  if (!L.length) { box.innerHTML = '<div class="empty-note">Denne bog har ingen illustrationer, Læsehjælpen kan vise.</div>'; return; }
+  const groups = new Map();
+  L.forEach(x => { const c = chapterOfLi(imgAt[x.n]); if (!groups.has(c)) groups.set(c, []); groups.get(c).push(x); });
+  box.innerHTML = `<div class="hint" style="margin:0 0 8px">${L.length} illustrationer. Tryk på et billede for at se det stort og høre billedteksten.</div>` +
+    [...groups].map(([c, xs]) => `<div class="imgh">${c >= 0 ? esc(chapters[c].title) : 'Forrest i bogen'} <span class="hint">(${xs.length})</span></div>
+      <div class="imggrid">${xs.map(x => `<button data-imgo="${x.n}" aria-label="Se billede${x.im.cap ? ': ' + esc(x.im.cap.slice(0, 60)) : ''}"><img src="${esc(x.im.url)}" alt="" loading="lazy"></button>`).join('')}</div>`).join('');
+  box.querySelectorAll('[data-imgo]').forEach(b => b.onclick = () => openImg(+b.dataset.imgo));
+}
+function syncImgTab() {
+  const has = imgList().length > 0;
+  $('tabImBtn').classList.toggle('hide', !has);
+  if (!has && !$('tabIm').classList.contains('hide')) { $('tabIm').classList.add('hide'); $('tabCh').classList.remove('hide'); document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-pressed', x.dataset.tab === 'ch')); }
+  else if (has && !$('tabIm').classList.contains('hide')) renderImgTab();
 }
 
 /* ---------- bogmærker ---------- */
@@ -2194,6 +2286,13 @@ function bkApplyStyle() {
   // 2 = som i Zorzi m.fl. (PNAS 2012): +2,5 pt mellem bogstaverne ved 14 pt (≈ 0,18 em) og tre mellemrum mellem ordene
   f.wordSpacing = st.ws === 2 ? '.5em' : st.ws ? '.3em' : 'normal'; f.letterSpacing = st.ws === 2 ? '.18em' : st.ws ? '.035em' : 'normal';
 }
+/* et lille billede i teksten, der hvor illustrationen står i bogen – tryk for at se den stor */
+let imgAt = [];
+const bookImgs = () => (epub && epub.imgs) || [];
+function imgChip(n) {
+  const im = bookImgs()[n]; if (!im || !im.url || S.imgs === false) return '';
+  return `<button class="imgw" data-img="${n}" aria-label="Se billede${im.cap ? ': ' + esc(im.cap.slice(0, 60)) : ''}"><img src="${esc(im.url)}" alt="" loading="lazy"></button>`;
+}
 function pgPill(n) {
   const pre = book.pgKind === 'pdf' ? 'PDF-side ' : 's. ';
   if (hw && n === hw.from) return `<span class="pgm hw" aria-hidden="true">Lektien starter · ${pre}${n}</span>`;
@@ -2212,8 +2311,9 @@ function bkRender(s) {
     const k = p.k0 + j, nx = ws[k + 1], pv = ws[k - 1];
     const se = k + 1 < p.k1 && nx && isSentEnd(w.t) && startsUpper(nx.t), ss = j > 0 && pv && isSentEnd(pv.t) && startsUpper(w.t);
     const span = `<span class="w${se ? ' se' : ''}${ss ? ' ss' : ''}" data-k="${k}">${esc(w.t)}</span>`;
-    const pill = w.pg != null ? pgPill(w.pg) : '';
-    return pill ? `<span class="pgw">${pill}${span}</span>` : span;   // mærket hænger altid sammen med sidens første ord
+    const pill = (w.pg != null ? pgPill(w.pg) : '') + (w.imgs ? w.imgs.map(imgChip).join('') : '');
+    const after = w.imgsAfter ? ' ' + w.imgsAfter.map(imgChip).join('') : '';
+    return (pill ? `<span class="pgw">${pill}${span}</span>` : span) + after;   // mærket hænger altid sammen med sidens første ord
   }).join(' ') + `</${p.tag}>`).join('');
   bk.els = bkFlow.querySelectorAll('.w');
 }
@@ -2629,6 +2729,8 @@ bkFrame.addEventListener('pointercancel', () => { bkDown = null; });
 bkFrame.addEventListener('pointerup', e => {
   if (pureOn) { bkDown = null; return; }   // ren læsning: trykket håndteres af hele fladen (se nedenfor)
   if (!bkDown || bk.sec < 0) return;
+  const imb = e.target.closest && e.target.closest('.imgw');
+  if (imb) { bkDown = null; openImg(+imb.dataset.img); return; }
   const dx = e.clientX - bkDown.x, dy = e.clientY - bkDown.y; bkDown = null;
   if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) { bkPageStep(dx < 0 ? 1 : -1); return; }   // stryg for at bladre
   const el = e.target.closest && e.target.closest('.w');
@@ -2744,8 +2846,25 @@ async function readBook(f) {
   if (/\.x?html?$/i.test(f.name || '') || (/html/.test(f.type || '') && !/zip/.test(f.type || ''))) return htmlPackage([{href: f.name, text: decodeHtml(buf)}], []);
   if (!window.JSZip) throw new Error('nozip');
   const zip = await JSZip.loadAsync(buf);
-  if (zip.file('META-INF/container.xml')) return readEpub(zip);
-  return readNotaZip(zip);
+  const r = zip.file('META-INF/container.xml') ? await readEpub(zip) : await readNotaZip(zip);
+  await loadBookImgs(r, zip);
+  return r;
+}
+/* bogens illustrationer: pak dem ud som billed-adresser (fundet af epubToLines) */
+const IMG_TYPES = {jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml'};
+async function loadBookImgs(r, zip) {
+  for (const im of r.imgs || []) {
+    if (im.url) continue;
+    const f = zip.file(im.path) || zip.file(decodeURIComponent(im.path)) || zip.file(Object.keys(zip.files).find(n => n.toLowerCase().endsWith('/' + im.path.split('/').pop().toLowerCase()) || n.toLowerCase() === im.path.split('/').pop().toLowerCase()) || '');
+    if (!f) continue;
+    try { const ext = (im.path.split('.').pop() || '').toLowerCase(); im.url = URL.createObjectURL(new Blob([await f.async('uint8array')], {type: IMG_TYPES[ext] || 'image/jpeg'})); } catch (e) {}
+  }
+  r.imgs = (r.imgs || []).map(im => im.url ? im : Object.assign(im, {missing: true}));
+  // Nota har ingen forside i metadata: brug cover.jpg, hvis den findes
+  if (!r.coverUrl) {
+    const cv = (r.imgs || []).find(im => im.url && /(^|\/)cover\.(jpe?g|png)$/i.test(im.path));
+    if (cv) { r.coverUrl = cv.url; try { const b = await (await fetch(cv.url)).blob(), img = await createImageBitmap(b); const w = 240, h = Math.round(img.height * w / img.width), c = document.createElement('canvas'); c.width = w; c.height = Math.min(h, 400); c.getContext('2d').drawImage(img, 0, 0, w, h); r.thumb = c.toDataURL('image/jpeg', 0.78); } catch (e) {} }
+  }
 }
 /* Notas e-bog: en zip med én HTML-fil (bogen), style.css og toc.notjs (indholdsfortegnelsen) */
 async function readNotaZip(zip) {
@@ -2927,14 +3046,45 @@ function epubToLines(eb) {
   const doms = eb.docs.map(d => parseXhtml(d.text)), fam = pageFamily(doms);
   eb.pgDiag = fam.diag;
   const BLOCK = /^(p|div|h[1-6]|li|blockquote|pre|dt|dd|figcaption|section|article|aside|header|footer|table|tr|td|th|ul|ol|dl|figure|hr|body|main)$/;
-  let pendPg = null, pendIds = [];
+  let pendPg = null, pendIds = [], pendImg = [];
+  eb.imgs = [];
+  const txtOf = el => (el.textContent || '').replace(/\s+/g, ' ').trim();
+  const isCapEl = el => el && el.nodeType === 1 && ((el.localName || '').toLowerCase() === 'figcaption' || /caption|billedtekst/i.test((el.getAttribute('class') || '') + ' ' + epubType(el)));
+  /* billedteksten: <figcaption>, et "caption"-element ved siden af – og hos Nota et nummer, hvis tekst står i en liste lige før eller efter */
+  function captionFor(img) {
+    const box = img.parentNode && img.parentNode.nodeType === 1 ? img.parentNode : null;
+    let cap = '';
+    for (const host of [box, box && box.parentNode].filter(x => x && x.nodeType === 1)) {
+      const c = Array.from(host.children || []).find(isCapEl); if (c) { cap = txtOf(c); break; }
+    }
+    if (/^\d{1,3}[a-z]?$/i.test(cap) && box) {
+      const num = cap, re = new RegExp('^' + num + '[.):]?\\s+\\S');
+      let t = '';
+      for (const dir of ['n', 'p']) { let el = dir === 'n' ? box.nextElementSibling : box.previousElementSibling, n = 0; while (!t && el && n++ < 10) { const lis = (el.localName || '').toLowerCase() === 'li' ? [el] : Array.from(el.getElementsByTagName('li')); for (const li of lis) { const x = txtOf(li); if (re.test(x)) { t = x.replace(/^\d+[a-z]?[.):]?\s+/i, ''); break; } } el = dir === 'n' ? el.nextElementSibling : el.previousElementSibling; } if (t) break; }
+      cap = t ? num + '. ' + t : '';
+    }
+    const alt = (img.getAttribute('alt') || '').trim();
+    if (!cap && alt && !/^(image|billede|img|figure|figur|\d+)$/i.test(alt)) cap = alt;
+    return cap;
+  }
+  function addImg(n, d) {
+    const src = n.getAttribute('src') || n.getAttribute('xlink:href') || n.getAttributeNS && n.getAttributeNS('http://www.w3.org/1999/xlink', 'href') || n.getAttribute('href') || '';
+    if (!src || /^https?:/i.test(src)) return;
+    const w = +n.getAttribute('width') || 0, h = +n.getAttribute('height') || 0;
+    if (w && h && w < 120 && h < 120) return;   // små logoer og ikoner
+    const im = /^data:/i.test(src) ? {path: '', url: src} : {path: epubPath(epubDir(d.href), src)};
+    im.cap = captionFor(n); im.alt = (n.getAttribute('alt') || '').trim(); im.doc = d.href;
+    const k = eb.imgs.push(im) - 1;
+    buf.push(' \u0002IM' + k + '\u0002 ');
+  }
+  let buf = [];
   eb.docs.forEach((d, di) => {
     const page = {_n: di + 1, offsetLeft: 0, offsetTop: 0, offsetWidth: 0, offsetHeight: 0, _vp: {width: 1, height: 1}};
     pages.push(page);
     const dom = doms[di];
     const body = dom.body || byTag(dom, 'body')[0] || dom.documentElement;
     idAt.set(d.href, out.length);
-    let buf = [], tag = 'p';
+    buf = []; let tag = 'p';
     const flush = () => {
       const txt = buf.join('').replace(/­/g, '').replace(/\s+/g, ' ').trim(); buf = [];
       if (!txt) return;
@@ -2944,11 +3094,15 @@ function epubToLines(eb) {
       for (const t of txt.split(' ')) {
         const m = t.match(/^\u0001PG(\d+)\u0001$/);
         if (m) { words.push({t: '', pg: +m[1]}); continue; }
+        const mi = t.match(/^\u0002IM(\d+)\u0002$/);
+        if (mi) { words.push({t: '', img: +mi[1]}); continue; }
         words.push({t, x0: 0, x1: 0});
       }
+      if (!words.some(w => w.t)) { words.forEach(w => { if (w.img != null) pendImg.push(w.img); else if (w.pg != null) pendPg = w.pg; }); return; }   // kun billeder: de hører til næste afsnit
       const hl = /^h[1-6]$/.test(tag) ? +tag[1] : 0;
       const l = {words: words.filter(w => w.t), marks: words, fs: hl ? 1.7 - hl * 0.1 : 1, top: 0, bot: 1, left: 0, right: 1, cl: 0, cr: 1, base: 0, col: 0, page, hl};
       if (pendPg != null) { l.pgBefore = pendPg; pendPg = null; }
+      if (pendImg.length) { l.imgBefore = pendImg; pendImg = []; }
       pendIds.forEach(id => idAt.set(d.href + '#' + id, out.length)); pendIds = [];
       if (l.words.length) out.push(l);
     };
@@ -2957,7 +3111,10 @@ function epubToLines(eb) {
         if (n.nodeType === 3) { buf.push(n.nodeValue); continue; }
         if (n.nodeType !== 1) continue;
         const name = (n.localName || '').toLowerCase();
-        if (/^(script|style|head|title|svg|math|nav|img|audio|video|object|iframe)$/.test(name)) continue;
+        if (name === 'img' || name === 'image') { addImg(n, d); continue; }
+        if (name === 'svg') { const im = n.getElementsByTagName('image')[0]; if (im) addImg(im, d); continue; }
+        if (/^(script|style|head|title|math|nav|audio|video|object|iframe)$/.test(name)) continue;
+        if (isCapEl(n) && /^\d{1,3}[a-z]?$/i.test(txtOf(n))) continue;   // Notas billednummer står i fremviseren i stedet
         const et = epubType(n);
         const cls = (n.getAttribute('class') || '') + ' ' + (n.getAttribute('id') || '');
         const pgLike = fam.best ? pgSig(n) === fam.best.sig && (n.textContent || '').trim().length <= 14 : oldPgLike(n);
@@ -2979,6 +3136,7 @@ function epubToLines(eb) {
     };
     walk(body); flush();
   });
+  if (pendImg.length && out.length) out[out.length - 1].imgAfter = pendImg;
   eb.lines = out; eb.pages = pages; eb.idAt = idAt;
 }
 
@@ -3020,17 +3178,20 @@ function buildBookEpub() {
   const simple = t => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
   const linePg = new Array(lines.length).fill(null);
   const topHl = Math.min(9, ...lines.filter(l => l.hl).map(l => l.hl));   // bogens øverste overskriftsniveau
-  let sec = null, para = null, pendPg = null, curPg = null;
+  let sec = null, para = null, pendPg = null, curPg = null, pendIm = [];
+  imgAt = [];
   const newSec = (title, li) => { sec = {title, li0: li, words: [], paras: []}; sections.push(sec); para = null; };
   const newPara = tag => { para = {tag, k0: sec.words.length, k1: sec.words.length}; sec.paras.push(para); };
   const addWord = (t, li, extra) => {
     const w = {t, li}; if (pendPg != null) { w.pg = pendPg; pendPg = null; } if (extra) Object.assign(w, extra);
+    if (pendIm.length) { w.imgs = pendIm; pendIm.forEach(n => { imgAt[n] = li; }); pendIm = []; }
     sec.words.push(w); para.k1 = sec.words.length;
   };
   newSec('', 0);
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i];
     if (l.pgBefore != null) { pendPg = l.pgBefore; curPg = pendPg; }
+    if (l.imgBefore) pendIm.push(...l.imgBefore);
     linePg[i] = curPg;
     for (const c of chapAt.get(i) || []) {
       if (!c.lvl) { if (sec.words.length) newSec(c.title, i); else { sec.title = c.title; sec.li0 = i; } }
@@ -3046,6 +3207,7 @@ function buildBookEpub() {
     for (let j = 0; j < ws.length; j++) {
       const w = ws[j];
       if (w.pg != null && !w.t) { pendPg = w.pg; curPg = w.pg; continue; }
+      if (w.img != null && !w.t) { pendIm.push(w.img); continue; }
       const t = w.t;
       // Nota-sidemarkering midt i teksten: "--- 12 til 300"
       if (/^-{2,}$/.test(t) && /^\d{1,4}$/.test((ws[j + 1] || {}).t || '')) {
@@ -3057,7 +3219,9 @@ function buildBookEpub() {
       addWord(t, i);
     }
     if (l.hl && para.k1 > para.k0) sec.words[para.k1 - 1].endH = true;
+    if (l.imgAfter) pendIm.push(...l.imgAfter);
   }
+  if (pendIm.length && sec && sec.words.length) { const w = sec.words[sec.words.length - 1]; w.imgsAfter = pendIm; pendIm.forEach(n => { imgAt[n] = w.li; }); }
   finishSections('print', linePg);
 }
 
@@ -3070,6 +3234,7 @@ async function renderEpub(first) {
   if (first) { finishMeta(); if (keepIdx === 0) idx = contentStart(); }
   reanchorBms();
   buildBook();
+  syncImgTab();
   detLang = detectLang(); bkFlow.lang = bookLang(); syncUI();
   if (rec) { rec.dl = detLang; rec.title = bookMeta.title; rec.pages = book && book.hasPg ? book.maxPg : null; recSave(); }
   renderChapters(); renderBookmarks();
@@ -4633,6 +4798,8 @@ $('bkStage').addEventListener('pointerdown', e => { if (pureOn) pDown = {x: e.cl
 $('bkStage').addEventListener('pointercancel', () => { pDown = null; });
 $('bkStage').addEventListener('pointerup', e => {
   if (!pureOn || !pDown || bk.sec < 0) return;
+  const imb2 = e.target.closest && e.target.closest('.imgw');
+  if (imb2 && !pureMenuOpen() && !$('drawer').classList.contains('open')) { pDown = null; openImg(+imb2.dataset.img); return; }
   const dx = e.clientX - pDown.x, dy = e.clientY - pDown.y; pDown = null;
   if (pureMenuOpen()) { pureMenu(false); return; }
   if ($('drawer').classList.contains('open')) { toggleDrawer(false); return; }
@@ -4714,10 +4881,11 @@ $('drawer').addEventListener('click', e => {
   const d = b.dataset;
   if (d.tab) {
     document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-pressed', x === b));
-    $('tabCh').classList.toggle('hide', d.tab !== 'ch'); $('tabBm').classList.toggle('hide', d.tab !== 'bm'); $('tabNt').classList.toggle('hide', d.tab !== 'nt');
+    $('tabCh').classList.toggle('hide', d.tab !== 'ch'); $('tabBm').classList.toggle('hide', d.tab !== 'bm'); $('tabNt').classList.toggle('hide', d.tab !== 'nt'); $('tabIm').classList.toggle('hide', d.tab !== 'im');
+    if (d.tab === 'im') renderImgTab();
     if (d.tab === 'nt') renderNotes(); else ntStopAll();
   } else if (d.note !== undefined) openNotes(+d.note);
-  else if (b.closest('#tabNt')) return;   // noternes knapper styres for sig
+  else if (b.closest('#tabNt') || b.closest('#tabIm')) return;   // noternes og billedernes knapper styres for sig
   else if (d.go !== undefined) goLine(chapters[+d.go].li);
   else if (d.sum !== undefined) {
     const el = $('sum' + d.sum);
